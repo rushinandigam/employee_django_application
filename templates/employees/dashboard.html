@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<!-- PHASE 7: STAT CARDS using Bootstrap's grid + card components. -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-white bg-primary shadow-sm h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-uppercase">Total Employees</div>
+                    <div class="fs-2 fw-bold">{{ total_employees }}</div>
+                </div>
+                <i class="bi bi-people stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-white bg-success shadow-sm h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-uppercase">Departments</div>
+                    <div class="fs-2 fw-bold">{{ department_count }}</div>
+                </div>
+                <i class="bi bi-diagram-3 stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-white bg-warning shadow-sm h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-uppercase">New This Month</div>
+                    <div class="fs-2 fw-bold">{{ new_this_month }}</div>
+                </div>
+                <i class="bi bi-calendar-plus stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-white bg-info shadow-sm h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-uppercase">Avg Salary</div>
+                    <div class="fs-3 fw-bold">&#8377;{{ avg_salary }}</div>
+                </div>
+                <i class="bi bi-cash-stack stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PHASE 8: CHARTS -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h5 class="card-title">Employees per Department</h5>
+            <canvas id="deptChart"></canvas>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h5 class="card-title">Salary Distribution</h5>
+            <canvas id="salaryChart"></canvas>
+        </div></div>
+    </div>
+    <div class="col-12">
+        <div class="card shadow-sm"><div class="card-body">
+            <h5 class="card-title">Monthly Joining Trend</h5>
+            <canvas id="trendChart" height="90"></canvas>
+        </div></div>
+    </div>
+</div>
+
+<!-- Django -> JSON. json_script writes a safe <script type="application/json"> tag. -->
+{{ dept_labels|json_script:"dept-labels" }}
+{{ dept_values|json_script:"dept-values" }}
+{{ salary_labels|json_script:"salary-labels" }}
+{{ salary_values|json_script:"salary-values" }}
+{{ trend_labels|json_script:"trend-labels" }}
+{{ trend_values|json_script:"trend-values" }}
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js: a small charting library that draws on <canvas> elements. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    // Helper: read a json_script block and parse it back into a JS value.
+    const read = (id) => JSON.parse(document.getElementById(id).textContent);
+
+    // Chart 1 — bar chart of headcount per department.
+    new Chart(document.getElementById('deptChart'), {
+        type: 'bar',
+        data: {
+            labels: read('dept-labels'),
+            datasets: [{ label: 'Employees', data: read('dept-values'),
+                         backgroundColor: '#0d6efd' }]
+        },
+        options: { plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    // Chart 2 — doughnut of salary bands.
+    new Chart(document.getElementById('salaryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: read('salary-labels'),
+            datasets: [{ data: read('salary-values'),
+                         backgroundColor: ['#198754', '#0dcaf0', '#ffc107', '#dc3545'] }]
+        }
+    });
+
+    // Chart 3 — line of hires per month.
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: read('trend-labels'),
+            datasets: [{ label: 'Hires', data: read('trend-values'),
+                         borderColor: '#6610f2', tension: 0.3, fill: false }]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.full_name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'employee_list' %}" class="btn btn-link px-0 mb-2">&larr; Back to list</a>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center mb-3 mb-md-0">
+                {% if employee.profile_picture %}
+                    <img src="{{ employee.profile_picture.url }}" class="avatar-lg" alt="">
+                {% else %}
+                    <div class="avatar-lg avatar-placeholder mx-auto" style="font-size:3rem;">
+                        {{ employee.first_name.0 }}{{ employee.last_name.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h3 class="mb-0">{{ employee.full_name }}</h3>
+                        <p class="text-muted">{{ employee.designation }} &middot; {{ employee.department }}</p>
+                    </div>
+                    {% if user.is_staff %}
+                    <div>
+                        <a href="{% url 'employee_update' employee.pk %}" class="btn btn-primary btn-sm">Edit</a>
+                        <a href="{% url 'employee_delete' employee.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <hr>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Employee ID</dt><dd class="col-sm-8">{{ employee.employee_id }}</dd>
+                    <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ employee.email }}</dd>
+                    <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ employee.phone }}</dd>
+                    <dt class="col-sm-4">Department</dt><dd class="col-sm-8">{{ employee.department }}</dd>
+                    <dt class="col-sm-4">Salary</dt><dd class="col-sm-8">&#8377;{{ employee.salary }}</dd>
+                    <dt class="col-sm-4">Joining Date</dt><dd class="col-sm-8">{{ employee.joining_date }}</dd>
+                    <dt class="col-sm-4">Record Created</dt><dd class="col-sm-8">{{ employee.created_at }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
